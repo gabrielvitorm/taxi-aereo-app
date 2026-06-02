@@ -1,4 +1,4 @@
-import React, { useState, useCallback } from 'react';
+import React, { useState, useCallback, useEffect } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -8,7 +8,8 @@ import { Funcionario } from '../../types';
 import Card from '../../components/Card';
 import Badge from '../../components/Badge';
 import EmptyState from '../../components/EmptyState';
-import LoadingSpinner from '../../components/LoadingSpinner';
+import { SkeletonList } from '../../components/SkeletonCard';
+import { getItem, setItem } from '../../utils/storage';
 import { colors, spacing, radius } from '../../theme/colors';
 
 type FiltroTipo = 'todos' | 'piloto' | 'administrativo';
@@ -19,11 +20,17 @@ const filtroOpcoes: { key: FiltroTipo; label: string }[] = [
   { key: 'administrativo', label: 'Administrativos' },
 ];
 
+const FILTRO_KEY = 'funcionarios_filtro';
+
 export default function FuncionarioListScreen({ navigation }: any) {
   const { refreshKey } = useApp();
   const [funcionarios, setFuncionarios] = useState<Funcionario[]>([]);
   const [loading, setLoading] = useState(true);
   const [filtro, setFiltro] = useState<FiltroTipo>('todos');
+
+  useEffect(() => {
+    getItem<string>(FILTRO_KEY, 'todos').then((saved) => setFiltro(saved as FiltroTipo));
+  }, []);
 
   const carregar = useCallback(() => {
     try {
@@ -38,12 +45,17 @@ export default function FuncionarioListScreen({ navigation }: any) {
 
   useFocusEffect(useCallback(() => { carregar(); }, [carregar, refreshKey]));
 
+  const handleFiltro = (novo: string) => {
+    setFiltro(novo as FiltroTipo);
+    setItem(FILTRO_KEY, novo);
+  };
+
   const filtrados = funcionarios.filter((f) => {
     if (filtro === 'todos') return true;
     return f.tipo === filtro;
   });
 
-  if (loading) return <LoadingSpinner message="Carregando equipe..." />;
+  if (loading) return <View style={styles.container}><SkeletonList count={5} /></View>;
 
   return (
     <View style={styles.container}>
@@ -52,7 +64,7 @@ export default function FuncionarioListScreen({ navigation }: any) {
           <TouchableOpacity
             key={f.key}
             style={[styles.chip, filtro === f.key && styles.chipAtivo]}
-            onPress={() => setFiltro(f.key)}
+            onPress={() => handleFiltro(f.key)}
           >
             <Text style={[styles.chipText, filtro === f.key && styles.chipTextAtivo]}>
               {f.label}
