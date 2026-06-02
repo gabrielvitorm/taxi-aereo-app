@@ -1,13 +1,21 @@
 import React from 'react';
-import { View, StyleSheet, ViewStyle } from 'react-native';
+import { View, TouchableOpacity, StyleSheet, ViewStyle } from 'react-native';
 import { colors, radius, spacing } from '../theme/colors';
 
 interface CardProps {
   children: React.ReactNode;
   style?: ViewStyle;
+  onPress?: () => void;
 }
 
-export default function Card({ children, style }: CardProps) {
+export default function Card({ children, style, onPress }: CardProps) {
+  if (onPress) {
+    return (
+      <TouchableOpacity style={[styles.card, style]} onPress={onPress} activeOpacity={0.8}>
+        {children}
+      </TouchableOpacity>
+    );
+  }
   return <View style={[styles.card, style]}>{children}</View>;
 }
 

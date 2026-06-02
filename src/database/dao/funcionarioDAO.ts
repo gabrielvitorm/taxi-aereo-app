@@ -48,3 +48,10 @@ export const buscarAdministrativos = (): Funcionario[] => {
     `SELECT f.*, a.idiomas FROM funcionario f INNER JOIN administrativo a ON f.matricula = a.matricula ORDER BY f.nome`
   );
 };
+
+export const buscarSubordinados = (coordenadorMatricula: string): Funcionario[] => {
+  return db.getAllSync<Funcionario>(
+    `SELECT f.* FROM funcionario f INNER JOIN piloto p ON f.matricula = p.matricula WHERE p.coordenador_matricula = ? ORDER BY f.nome`,
+    [coordenadorMatricula]
+  );
+};

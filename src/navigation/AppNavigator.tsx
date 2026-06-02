@@ -5,12 +5,10 @@ import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { Ionicons } from '@expo/vector-icons';
 import { colors } from '../theme/colors';
-
-// Placeholders — Gabriel substituirá por imports reais na Task 8
-const FuncionarioListScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Funcionários</Text></View>;
-const FuncionarioFormScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Cadastro</Text></View>;
-const FuncionarioDetailScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Detalhes</Text></View>;
-const CarteiraScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Carteira</Text></View>;
+import FuncionarioListScreen from '../screens/funcionarios/FuncionarioListScreen';
+import FuncionarioFormScreen from '../screens/funcionarios/FuncionarioFormScreen';
+import FuncionarioDetailScreen from '../screens/funcionarios/FuncionarioDetailScreen';
+import CarteiraScreen from '../screens/funcionarios/CarteiraScreen';
 
 // Placeholders — Marcelo substituirá por imports reais no seu PR
 const AlocacaoListScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Alocações (em breve)</Text></View>;
