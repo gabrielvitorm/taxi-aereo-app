@@ -1,5 +1,4 @@
 import React from 'react';
-import { View, Text } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createNativeStackNavigator } from '@react-navigation/native-stack';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
@@ -9,23 +8,19 @@ import FuncionarioListScreen from '../screens/funcionarios/FuncionarioListScreen
 import FuncionarioFormScreen from '../screens/funcionarios/FuncionarioFormScreen';
 import FuncionarioDetailScreen from '../screens/funcionarios/FuncionarioDetailScreen';
 import CarteiraScreen from '../screens/funcionarios/CarteiraScreen';
-
-// Placeholders — Marcelo substituirá por imports reais no seu PR
-const AlocacaoListScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Alocações (em breve)</Text></View>;
-const AlocacaoFormScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Nova Alocação (em breve)</Text></View>;
-const AlocacaoDetailScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Detalhe (em breve)</Text></View>;
-const ClienteListScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Clientes (em breve)</Text></View>;
-const ClienteFormScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Cliente Form (em breve)</Text></View>;
-const ClienteDetailScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Cliente Detalhe (em breve)</Text></View>;
-const DependenteFormScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Dependente (em breve)</Text></View>;
-
-// Placeholders — Pedro substituirá por imports reais no seu PR
-const HangarListScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Hangares (em breve)</Text></View>;
-const HangarFormScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Hangar Form (em breve)</Text></View>;
-const AviaoListScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Aviões (em breve)</Text></View>;
-const AviaoFormScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Avião Form (em breve)</Text></View>;
-const ServicoListScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Serviços (em breve)</Text></View>;
-const RelatorioScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Relatórios (em breve)</Text></View>;
+import AlocacaoListScreen from '../screens/alocacoes/AlocacaoListScreen';
+import AlocacaoFormScreen from '../screens/alocacoes/AlocacaoFormScreen';
+import AlocacaoDetailScreen from '../screens/alocacoes/AlocacaoDetailScreen';
+import ClienteListScreen from '../screens/clientes/ClienteListScreen';
+import ClienteFormScreen from '../screens/clientes/ClienteFormScreen';
+import ClienteDetailScreen from '../screens/clientes/ClienteDetailScreen';
+import DependenteFormScreen from '../screens/clientes/DependenteFormScreen';
+import HangarListScreen from '../screens/frota/HangarListScreen';
+import HangarFormScreen from '../screens/frota/HangarFormScreen';
+import AviaoListScreen from '../screens/frota/AviaoListScreen';
+import AviaoFormScreen from '../screens/frota/AviaoFormScreen';
+import ServicoListScreen from '../screens/servicos/ServicoListScreen';
+import RelatorioScreen from '../screens/relatorios/RelatorioScreen';
 
 const Stack = createNativeStackNavigator() as any;
 const Tab = createBottomTabNavigator() as any;
@@ -100,8 +95,11 @@ export default function AppNavigator() {
           tabBarLabelStyle: { fontSize: 11, fontWeight: '500' as const },
           tabBarIcon: ({ color, size }) => {
             const map: Record<string, string> = {
-              FuncionariosTab: 'people-outline', FrotaTab: 'airplane-outline',
-              AlocacoesTab: 'calendar-outline', ClientesTab: 'person-circle-outline', MaisTab: 'apps-outline',
+              FuncionariosTab: 'people-outline',
+              FrotaTab: 'airplane-outline',
+              AlocacoesTab: 'calendar-outline',
+              ClientesTab: 'person-circle-outline',
+              MaisTab: 'apps-outline',
             };
             return <Ionicons name={(map[route.name] || 'help') as any} size={size} color={color} />;
           },
