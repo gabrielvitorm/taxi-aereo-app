@@ -1,4 +1,5 @@
 import 'react-native-gesture-handler';
+import { registerRootComponent } from 'expo';
 import React, { useEffect, useState } from 'react';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
@@ -8,7 +9,7 @@ import { AppProvider } from './src/context/AppContext';
 import AppNavigator from './src/navigation/AppNavigator';
 import { colors } from './src/theme/colors';
 
-export default function App() {
+function App() {
   const [ready, setReady] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -45,6 +46,8 @@ export default function App() {
     </SafeAreaProvider>
   );
 }
+
+registerRootComponent(App);
 
 const styles = StyleSheet.create({
   center: { flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: colors.background, padding: 20 },
