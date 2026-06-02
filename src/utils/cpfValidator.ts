@@ -14,3 +14,7 @@ export function formatarCpf(cpf: string): string {
   const n = cpf.replace(/\D/g, '');
   return n.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/, '$1.$2.$3-$4');
 }
+
+export function limparCpf(cpf: string): string {
+  return cpf.replace(/\D/g, '');
+}

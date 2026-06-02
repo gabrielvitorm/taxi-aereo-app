@@ -34,3 +34,11 @@ export const buscarComOcupacaoAtual = (): Hangar[] => {
     FROM hangar h LEFT JOIN aviao av ON h.id = av.hangar_id GROUP BY h.id
   `);
 };
+
+export const contarAvioesDoHangar = (hangarId: number): number => {
+  const row = db.getFirstSync<{ total: number }>(
+    'SELECT COUNT(*) as total FROM aviao WHERE hangar_id=?',
+    [hangarId]
+  );
+  return row?.total ?? 0;
+};
