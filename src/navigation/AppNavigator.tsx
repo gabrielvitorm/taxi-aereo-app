@@ -27,8 +27,8 @@ const AviaoFormScreen = () => <View style={{flex:1,justifyContent:'center',align
 const ServicoListScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Serviços (em breve)</Text></View>;
 const RelatorioScreen = () => <View style={{flex:1,justifyContent:'center',alignItems:'center'}}><Text>Relatórios (em breve)</Text></View>;
 
-const Stack = createNativeStackNavigator();
-const Tab = createBottomTabNavigator();
+const Stack = createNativeStackNavigator() as any;
+const Tab = createBottomTabNavigator() as any;
 
 const defaultStackOptions = {
   headerStyle: { backgroundColor: colors.background },
