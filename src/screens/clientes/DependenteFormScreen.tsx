@@ -11,17 +11,17 @@ import { colors, spacing, radius } from '../../theme/colors';
 const PARENTESCOS = ['Cônjuge', 'Filho(a)', 'Pai', 'Mãe', 'Irmão(ã)', 'Outro'];
 
 export default function DependenteFormScreen({ route, navigation }: any) {
-  const { clienteCpf, id } = route.params || {};
+  const { clienteCpf, id } = (route.params || {}) as { clienteCpf?: string; id?: number };
   const editando = !!id;
   const { triggerRefresh } = useApp();
 
   const [nome, setNome] = useState('');
   const [dataNasc, setDataNasc] = useState('');
   const [parentesco, setParentesco] = useState('Filho(a)');
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{ nome?: string; dataNasc?: string }>({});
 
   useEffect(() => {
-    if (editando) {
+    if (editando && id) {
       const d = dependenteDAO.buscarPorId(id);
       if (d) {
         setNome(d.nome);
@@ -32,7 +32,7 @@ export default function DependenteFormScreen({ route, navigation }: any) {
   }, [id, editando]);
 
   const salvar = () => {
-    const e: Record<string, string> = {};
+    const e: { nome?: string; dataNasc?: string } = {};
     if (!nome.trim()) e.nome = 'Nome obrigatório';
     if (dataNasc && !/^\d{4}-\d{2}-\d{2}$/.test(dataNasc)) {
       e.dataNasc = 'Use o formato YYYY-MM-DD';
@@ -41,19 +41,19 @@ export default function DependenteFormScreen({ route, navigation }: any) {
     if (Object.keys(e).length > 0) return;
 
     try {
-      if (editando) {
+      if (editando && id) {
         dependenteDAO.atualizarDependente({
           id,
           nome: nome.trim(),
-          data_nascimento: dataNasc,
+          data_nascimento: dataNasc || undefined,
           grau_parentesco: parentesco,
         });
       } else {
         dependenteDAO.inserirDependente({
           nome: nome.trim(),
-          data_nascimento: dataNasc,
+          data_nascimento: dataNasc || undefined,
           grau_parentesco: parentesco,
-          cliente_cpf: clienteCpf,
+          cliente_cpf: clienteCpf!,
         });
       }
       triggerRefresh();
@@ -100,7 +100,7 @@ export default function DependenteFormScreen({ route, navigation }: any) {
         <Button
           title={editando ? 'Atualizar' : 'Cadastrar'}
           onPress={salvar}
-          style={{ marginTop: spacing.md }}
+          style={{ marginTop: spacing.md, width: '100%' }}
         />
       </Card>
     </ScrollView>

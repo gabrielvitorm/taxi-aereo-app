@@ -18,19 +18,17 @@ import { formatarCpf } from '../../utils/cpfValidator';
 import { formatarData, statusLabel, statusVariant } from '../../utils/formatters';
 
 export default function ClienteDetailScreen({ route, navigation }: any) {
-  const { cpf } = route.params;
+  const { cpf } = route.params as { cpf: string };
   const { triggerRefresh, refreshKey } = useApp();
 
   const [cliente, setCliente] = useState<Cliente | null>(null);
   const [dependentes, setDependentes] = useState<Dependente[]>([]);
   const [alocacoes, setAlocacoes] = useState<Alocacao[]>([]);
   const [loading, setLoading] = useState(true);
-
-  // confirmação: excluir cliente
-  const [confirmDelCliente, setConfirmDelCliente] = useState(false);
-  // confirmação: excluir dependente
-  const [confirmDelDep, setConfirmDelDep] = useState(false);
-  const [depParaExcluir, setDepParaExcluir] = useState<{ id: number; nome: string } | null>(null);
+  const [confirmVisible, setConfirmVisible] = useState(false);
+  const [confirmDepId, setConfirmDepId] = useState<number | null>(null);
+  const [confirmDepNome, setConfirmDepNome] = useState('');
+  const [confirmExcluirCliente, setConfirmExcluirCliente] = useState(false);
 
   const carregar = useCallback(() => {
     try {
@@ -44,24 +42,33 @@ export default function ClienteDetailScreen({ route, navigation }: any) {
 
   useFocusEffect(useCallback(() => { carregar(); }, [carregar, refreshKey]));
 
-  const handleConfirmarExcluirCliente = () => {
-    setConfirmDelCliente(false);
-    try {
-      clienteDAO.deletarCliente(cpf);
-      triggerRefresh();
-      navigation.goBack();
-    } catch (e) {
-      Alert.alert('Erro', 'Não é possível excluir. Existem alocações vinculadas.');
-    }
+  const excluirCliente = () => {
+    setConfirmExcluirCliente(true);
+    setConfirmVisible(true);
   };
 
-  const handleConfirmarExcluirDep = () => {
-    setConfirmDelDep(false);
-    if (!depParaExcluir) return;
-    dependenteDAO.deletarDependente(depParaExcluir.id);
-    setDepParaExcluir(null);
-    carregar();
-    triggerRefresh();
+  const excluirDependente = (id: number, nome: string) => {
+    setConfirmDepId(id);
+    setConfirmDepNome(nome);
+    setConfirmExcluirCliente(false);
+    setConfirmVisible(true);
+  };
+
+  const confirmar = () => {
+    setConfirmVisible(false);
+    if (confirmExcluirCliente) {
+      try {
+        clienteDAO.deletarCliente(cpf);
+        triggerRefresh();
+        navigation.goBack();
+      } catch {
+        Alert.alert('Erro', 'Não é possível excluir. Existem alocações vinculadas.');
+      }
+    } else if (confirmDepId != null) {
+      dependenteDAO.deletarDependente(confirmDepId);
+      carregar();
+      triggerRefresh();
+    }
   };
 
   if (loading) return <LoadingSpinner />;
@@ -84,7 +91,7 @@ export default function ClienteDetailScreen({ route, navigation }: any) {
             title="Excluir"
             icon="trash-outline"
             variant="danger"
-            onPress={() => setConfirmDelCliente(true)}
+            onPress={excluirCliente}
             style={{ flex: 1 }}
           />
         </View>
@@ -110,7 +117,7 @@ export default function ClienteDetailScreen({ route, navigation }: any) {
               <View style={{ flex: 1 }}>
                 <Text style={styles.depNome}>{d.nome}</Text>
                 <Text style={styles.depMeta}>
-                  {d.grau_parentesco || '-'} • {formatarData(d.data_nascimento || '')}
+                  {d.grau_parentesco || '-'} • {d.data_nascimento ? formatarData(d.data_nascimento) : '-'}
                 </Text>
               </View>
               <TouchableOpacity
@@ -120,10 +127,7 @@ export default function ClienteDetailScreen({ route, navigation }: any) {
                 <Ionicons name="create-outline" size={20} color={colors.textSecondary} />
               </TouchableOpacity>
               <TouchableOpacity
-                onPress={() => {
-                  setDepParaExcluir({ id: d.id as number, nome: d.nome });
-                  setConfirmDelDep(true);
-                }}
+                onPress={() => excluirDependente(d.id!, d.nome)}
                 style={{ marginLeft: 12 }}
                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
               >
@@ -143,12 +147,10 @@ export default function ClienteDetailScreen({ route, navigation }: any) {
             <TouchableOpacity
               key={a.id}
               style={styles.alocRow}
-              onPress={() =>
-                navigation.navigate('AlocacoesTab', {
-                  screen: 'AlocacaoDetail',
-                  params: { id: a.id },
-                })
-              }
+              onPress={() => navigation.navigate('AlocacoesTab', {
+                screen: 'AlocacaoDetail',
+                params: { id: a.id },
+              })}
             >
               <View style={{ flex: 1 }}>
                 <Text style={styles.alocCidade}>✈️ {a.cidade_destino}</Text>
@@ -163,22 +165,17 @@ export default function ClienteDetailScreen({ route, navigation }: any) {
       </Card>
 
       <ConfirmDialog
-        visible={confirmDelCliente}
-        title="Excluir cliente"
-        message="Todos os dependentes vinculados serão excluídos automaticamente. Continuar?"
-        destructive
+        visible={confirmVisible}
+        title={confirmExcluirCliente ? 'Excluir cliente' : `Excluir dependente`}
+        message={
+          confirmExcluirCliente
+            ? 'Todos os dependentes vinculados serão excluídos automaticamente. Continuar?'
+            : `Excluir ${confirmDepNome}?`
+        }
         confirmText="Excluir"
-        onConfirm={handleConfirmarExcluirCliente}
-        onCancel={() => setConfirmDelCliente(false)}
-      />
-
-      <ConfirmDialog
-        visible={confirmDelDep}
-        title="Excluir dependente"
-        message={depParaExcluir ? `Excluir ${depParaExcluir.nome}?` : ''}
+        onConfirm={confirmar}
+        onCancel={() => setConfirmVisible(false)}
         destructive
-        onConfirm={handleConfirmarExcluirDep}
-        onCancel={() => { setConfirmDelDep(false); setDepParaExcluir(null); }}
       />
     </ScrollView>
   );
@@ -190,12 +187,7 @@ const styles = StyleSheet.create({
   nome: { fontSize: 20, fontWeight: '700', color: colors.textPrimary },
   cpf: { fontSize: 13, color: colors.textSecondary, marginTop: 4 },
   sectionTitle: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
-  headerRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: spacing.sm,
-  },
+  headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: spacing.sm },
   addBtn: { flexDirection: 'row', alignItems: 'center', gap: 2 },
   addText: { color: colors.primary, fontWeight: '600', fontSize: 13 },
   empty: { fontSize: 13, color: colors.textMuted, fontStyle: 'italic', paddingVertical: spacing.sm },

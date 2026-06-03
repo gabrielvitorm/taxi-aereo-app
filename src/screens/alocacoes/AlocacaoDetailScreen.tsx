@@ -14,27 +14,15 @@ import ConfirmDialog from '../../components/ConfirmDialog';
 import { colors, spacing } from '../../theme/colors';
 import { formatarData, statusLabel, statusVariant } from '../../utils/formatters';
 
-function InfoRow({ icon, label, value }: { icon: string; label?: string; value: string }) {
-  return (
-    <View style={styles.infoRow}>
-      <Ionicons name={icon as any} size={16} color={colors.textSecondary} />
-      {label ? <Text style={styles.infoLabel}>{label}:</Text> : null}
-      <Text style={styles.infoValue}>{value}</Text>
-    </View>
-  );
-}
-
 export default function AlocacaoDetailScreen({ route, navigation }: any) {
-  const { id } = route.params;
+  const { id } = route.params as { id: number };
   const { triggerRefresh, refreshKey } = useApp();
 
   const [aloc, setAloc] = useState<Alocacao | null>(null);
   const [servicos, setServicos] = useState<Servico[]>([]);
   const [loading, setLoading] = useState(true);
-
-  const [confirmConcluir, setConfirmConcluir] = useState(false);
-  const [confirmCancelar, setConfirmCancelar] = useState(false);
-  const [confirmExcluir, setConfirmExcluir] = useState(false);
+  const [confirmVisible, setConfirmVisible] = useState(false);
+  const [confirmAction, setConfirmAction] = useState<'concluir' | 'cancelar' | 'excluir' | null>(null);
 
   const carregar = useCallback(() => {
     try {
@@ -47,28 +35,29 @@ export default function AlocacaoDetailScreen({ route, navigation }: any) {
 
   useFocusEffect(useCallback(() => { carregar(); }, [carregar, refreshKey]));
 
-  const handleConcluir = () => {
-    alocacaoDAO.concluirAlocacao(id);
-    setConfirmConcluir(false);
-    carregar();
-    triggerRefresh();
+  const abrirConfirm = (action: 'concluir' | 'cancelar' | 'excluir') => {
+    setConfirmAction(action);
+    setConfirmVisible(true);
   };
 
-  const handleCancelar = () => {
-    alocacaoDAO.cancelarAlocacao(id);
-    setConfirmCancelar(false);
-    carregar();
-    triggerRefresh();
-  };
-
-  const handleExcluir = () => {
-    setConfirmExcluir(false);
-    try {
-      alocacaoDAO.deletarAlocacao(id);
+  const confirmar = () => {
+    setConfirmVisible(false);
+    if (confirmAction === 'concluir') {
+      alocacaoDAO.concluirAlocacao(id);
+      carregar();
       triggerRefresh();
-      navigation.goBack();
-    } catch (e: any) {
-      Alert.alert('Erro', e.message);
+    } else if (confirmAction === 'cancelar') {
+      alocacaoDAO.cancelarAlocacao(id);
+      carregar();
+      triggerRefresh();
+    } else if (confirmAction === 'excluir') {
+      try {
+        alocacaoDAO.deletarAlocacao(id);
+        triggerRefresh();
+        navigation.goBack();
+      } catch (e: any) {
+        Alert.alert('Erro', e.message);
+      }
     }
   };
 
@@ -78,6 +67,14 @@ export default function AlocacaoDetailScreen({ route, navigation }: any) {
   }
 
   const ativa = aloc.status === 'agendado';
+
+  const confirmTitle = confirmAction === 'concluir' ? 'Concluir voo'
+    : confirmAction === 'cancelar' ? 'Cancelar alocação'
+    : 'Excluir alocação';
+
+  const confirmMessage = confirmAction === 'concluir' ? 'Marcar este voo como concluído?'
+    : confirmAction === 'cancelar' ? 'Esta ação marcará a alocação como cancelada. Continuar?'
+    : 'Remover permanentemente do banco?';
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={{ padding: spacing.lg, paddingBottom: 40 }}>
@@ -95,13 +92,13 @@ export default function AlocacaoDetailScreen({ route, navigation }: any) {
 
       <Card>
         <Text style={styles.sectionTitle}>Cliente</Text>
-        <InfoRow icon="person-outline" value={aloc.cliente_nome ?? ''} />
+        <InfoRow icon="person-outline" value={aloc.cliente_nome} />
       </Card>
 
       <Card>
         <Text style={styles.sectionTitle}>Aeronave</Text>
         <InfoRow icon="airplane-outline" label="Identificação" value={aloc.aviao_id} />
-        <InfoRow icon="document-text-outline" label="Modelo" value={aloc.aviao_modelo ?? ''} />
+        <InfoRow icon="document-text-outline" label="Modelo" value={aloc.aviao_modelo} />
         <InfoRow icon="people-outline" label="Capacidade" value={`${aloc.cap_minima}-${aloc.cap_maxima} pax`} />
         {aloc.hangar_localizacao ? (
           <InfoRow icon="business-outline" label="Hangar" value={aloc.hangar_localizacao} />
@@ -110,8 +107,8 @@ export default function AlocacaoDetailScreen({ route, navigation }: any) {
 
       <Card>
         <Text style={styles.sectionTitle}>Equipe</Text>
-        <InfoRow icon="airplane-outline" label="Piloto" value={aloc.piloto_nome ?? ''} />
-        <InfoRow icon="briefcase-outline" label="Atendente" value={aloc.atendente_nome ?? ''} />
+        <InfoRow icon="airplane-outline" label="Piloto" value={aloc.piloto_nome} />
+        <InfoRow icon="briefcase-outline" label="Atendente" value={aloc.atendente_nome} />
       </Card>
 
       <Card>
@@ -133,13 +130,15 @@ export default function AlocacaoDetailScreen({ route, navigation }: any) {
             <Button
               title="Marcar como concluído"
               icon="checkmark-circle"
-              onPress={() => setConfirmConcluir(true)}
+              onPress={() => abrirConfirm('concluir')}
+              style={{ width: '100%' }}
             />
             <Button
               title="Cancelar voo"
               icon="close-circle"
               variant="outline"
-              onPress={() => setConfirmCancelar(true)}
+              onPress={() => abrirConfirm('cancelar')}
+              style={{ width: '100%' }}
             />
           </>
         )}
@@ -147,39 +146,31 @@ export default function AlocacaoDetailScreen({ route, navigation }: any) {
           title="Excluir permanentemente"
           icon="trash-outline"
           variant="danger"
-          onPress={() => setConfirmExcluir(true)}
+          onPress={() => abrirConfirm('excluir')}
+          style={{ width: '100%' }}
         />
       </View>
 
       <ConfirmDialog
-        visible={confirmConcluir}
-        title="Concluir voo"
-        message="Marcar este voo como concluído?"
-        confirmText="Concluir"
-        onConfirm={handleConcluir}
-        onCancel={() => setConfirmConcluir(false)}
-      />
-
-      <ConfirmDialog
-        visible={confirmCancelar}
-        title="Cancelar alocação"
-        message="Esta ação marcará a alocação como cancelada. Continuar?"
-        confirmText="Cancelar voo"
-        destructive
-        onConfirm={handleCancelar}
-        onCancel={() => setConfirmCancelar(false)}
-      />
-
-      <ConfirmDialog
-        visible={confirmExcluir}
-        title="Excluir alocação"
-        message="Remover permanentemente do banco?"
-        confirmText="Excluir"
-        destructive
-        onConfirm={handleExcluir}
-        onCancel={() => setConfirmExcluir(false)}
+        visible={confirmVisible}
+        title={confirmTitle}
+        message={confirmMessage}
+        confirmText={confirmAction === 'concluir' ? 'Concluir' : confirmAction === 'cancelar' ? 'Cancelar voo' : 'Excluir'}
+        onConfirm={confirmar}
+        onCancel={() => setConfirmVisible(false)}
+        destructive={confirmAction === 'cancelar' || confirmAction === 'excluir'}
       />
     </ScrollView>
+  );
+}
+
+function InfoRow({ icon, label, value }: { icon: string; label?: string; value?: string | null }) {
+  return (
+    <View style={styles.infoRow}>
+      <Ionicons name={icon as any} size={16} color={colors.textSecondary} />
+      {label ? <Text style={styles.infoLabel}>{label}:</Text> : null}
+      <Text style={styles.infoValue}>{value || '-'}</Text>
+    </View>
   );
 }
 

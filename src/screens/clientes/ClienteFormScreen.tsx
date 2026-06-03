@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { View, ScrollView, StyleSheet, Alert, Text } from 'react-native';
-import MaskInput, { Masks } from 'react-native-mask-input';
+import MaskInput from 'react-native-mask-input';
 
 import * as clienteDAO from '../../database/dao/clienteDAO';
 import { useApp } from '../../context/AppContext';
@@ -10,13 +10,15 @@ import Button from '../../components/Button';
 import { colors, spacing, radius } from '../../theme/colors';
 import { validarCpf, limparCpf } from '../../utils/cpfValidator';
 
+const CPF_MASK = [/\d/, /\d/, /\d/, '.', /\d/, /\d/, /\d/, '.', /\d/, /\d/, /\d/, '-', /\d/, /\d/];
+
 export default function ClienteFormScreen({ route, navigation }: any) {
-  const editando: string | undefined = route.params?.cpf;
+  const editando = route.params?.cpf as string | undefined;
   const { triggerRefresh } = useApp();
 
   const [cpf, setCpf] = useState('');
   const [nome, setNome] = useState('');
-  const [errors, setErrors] = useState<Record<string, string>>({});
+  const [errors, setErrors] = useState<{ cpf?: string; nome?: string }>({});
 
   useEffect(() => {
     if (editando) {
@@ -30,7 +32,7 @@ export default function ClienteFormScreen({ route, navigation }: any) {
 
   const salvar = () => {
     const cpfLimpo = limparCpf(cpf);
-    const e: Record<string, string> = {};
+    const e: { cpf?: string; nome?: string } = {};
     if (!nome.trim()) e.nome = 'Nome obrigatório';
     if (!editando) {
       if (!validarCpf(cpfLimpo)) e.cpf = 'CPF inválido';
@@ -41,9 +43,9 @@ export default function ClienteFormScreen({ route, navigation }: any) {
 
     try {
       if (editando) {
-        clienteDAO.atualizarCliente(editando, nome.trim());
+        clienteDAO.atualizarCliente({ cpf: editando, nome: nome.trim() });
       } else {
-        clienteDAO.inserirCliente(cpfLimpo, nome.trim());
+        clienteDAO.inserirCliente({ cpf: cpfLimpo, nome: nome.trim() });
       }
       triggerRefresh();
       navigation.goBack();
@@ -62,7 +64,7 @@ export default function ClienteFormScreen({ route, navigation }: any) {
           style={[styles.maskInput, errors.cpf ? styles.inputError : undefined]}
           value={cpf}
           onChangeText={(masked) => setCpf(masked)}
-          mask={Masks.BRL_CPF}
+          mask={CPF_MASK}
           editable={!editando}
           keyboardType="numeric"
           placeholder="000.000.000-00"
@@ -83,7 +85,7 @@ export default function ClienteFormScreen({ route, navigation }: any) {
         <Button
           title={editando ? 'Atualizar' : 'Cadastrar'}
           onPress={salvar}
-          style={{ marginTop: spacing.md }}
+          style={{ marginTop: spacing.md, width: '100%' }}
         />
       </Card>
     </ScrollView>

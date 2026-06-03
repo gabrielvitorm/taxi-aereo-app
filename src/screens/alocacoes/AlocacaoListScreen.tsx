@@ -1,4 +1,4 @@
-import React, { useState, useCallback, useEffect } from 'react';
+import React, { useState, useCallback } from 'react';
 import { View, Text, FlatList, StyleSheet, TouchableOpacity } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
@@ -9,22 +9,15 @@ import { Alocacao } from '../../types';
 import Card from '../../components/Card';
 import Badge from '../../components/Badge';
 import EmptyState from '../../components/EmptyState';
-import { SkeletonList } from '../../components/SkeletonCard';
+import LoadingSpinner from '../../components/LoadingSpinner';
 import { colors, spacing, radius } from '../../theme/colors';
 import { formatarData, statusLabel, statusVariant } from '../../utils/formatters';
-import { getItem, setItem } from '../../utils/storage';
-
-const FILTRO_KEY = 'alocacoes_filtro';
 
 export default function AlocacaoListScreen({ navigation }: any) {
   const { refreshKey } = useApp();
   const [alocacoes, setAlocacoes] = useState<Alocacao[]>([]);
   const [loading, setLoading] = useState(true);
   const [filtro, setFiltro] = useState('todos');
-
-  useEffect(() => {
-    getItem<string>(FILTRO_KEY, 'todos').then(setFiltro);
-  }, []);
 
   const carregar = useCallback(() => {
     try {
@@ -36,28 +29,26 @@ export default function AlocacaoListScreen({ navigation }: any) {
 
   useFocusEffect(useCallback(() => { carregar(); }, [carregar, refreshKey]));
 
-  const handleFiltro = (novo: string) => {
-    setFiltro(novo);
-    setItem(FILTRO_KEY, novo);
-  };
+  const filtrados = alocacoes.filter((a) => {
+    if (filtro === 'todos') return true;
+    return a.status === filtro;
+  });
 
-  const filtrados = alocacoes.filter((a) => filtro === 'todos' || a.status === filtro);
-
-  if (loading) return <SkeletonList />;
+  if (loading) return <LoadingSpinner />;
 
   return (
     <View style={styles.container}>
       <View style={styles.filtros}>
         {[
           { key: 'todos', label: 'Todas' },
-          { key: 'agendado', label: '🟡 Agendadas' },
-          { key: 'concluido', label: '✅ Concluídas' },
-          { key: 'cancelado', label: '❌ Canceladas' },
+          { key: 'agendado', label: 'Agendadas' },
+          { key: 'concluido', label: 'Concluídas' },
+          { key: 'cancelado', label: 'Canceladas' },
         ].map((f) => (
           <TouchableOpacity
             key={f.key}
             style={[styles.chip, filtro === f.key && styles.chipAtivo]}
-            onPress={() => handleFiltro(f.key)}
+            onPress={() => setFiltro(f.key)}
           >
             <Text style={[styles.chipText, filtro === f.key && styles.chipTextAtivo]}>
               {f.label}

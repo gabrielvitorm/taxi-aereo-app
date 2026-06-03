@@ -13,29 +13,17 @@ import * as servicoDAO from '../../database/dao/servicoDAO';
 import * as alocacaoDAO from '../../database/dao/alocacaoDAO';
 import { useApp } from '../../context/AppContext';
 import { Cliente, Aviao, Funcionario, Servico } from '../../types';
-
 import Card from '../../components/Card';
 import Input from '../../components/Input';
 import Button from '../../components/Button';
 import EmptyState from '../../components/EmptyState';
 import { colors, spacing, radius } from '../../theme/colors';
-import { formatarData, formatarHora, dataParaISO, horaParaString } from '../../utils/formatters';
-
-function ResumoLinha({ icon, label, value }: { icon: string; label: string; value?: string }) {
-  return (
-    <View style={styles.resumoRow}>
-      <Ionicons name={icon as any} size={16} color={colors.primary} />
-      <Text style={styles.resumoLabel}>{label}:</Text>
-      <Text style={styles.resumoValue}>{value || '-'}</Text>
-    </View>
-  );
-}
+import { formatarData, dataParaISO, horaParaString } from '../../utils/formatters';
 
 export default function AlocacaoFormScreen({ navigation }: any) {
   const { triggerRefresh } = useApp();
   const [passo, setPasso] = useState(1);
 
-  // Passo 1: dados do voo
   const [clienteCpf, setClienteCpf] = useState<string | null>(null);
   const [cidade, setCidade] = useState('');
   const [data, setData] = useState(new Date());
@@ -43,23 +31,16 @@ export default function AlocacaoFormScreen({ navigation }: any) {
   const [showDate, setShowDate] = useState(false);
   const [showTime, setShowTime] = useState(false);
 
-  // Passo 2: avião
   const [aviaoId, setAviaoId] = useState<string | null>(null);
-
-  // Passo 3: equipe
   const [atendenteMatricula, setAtendenteMatricula] = useState<string | null>(null);
   const [pilotoMatricula, setPilotoMatricula] = useState<string | null>(null);
-
-  // Passo 4: serviços
   const [servicosSelecionados, setServicosSelecionados] = useState<string[]>([]);
 
-  // Listas auxiliares
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [avioesDisp, setAvioesDisp] = useState<Aviao[]>([]);
   const [administrativos, setAdministrativos] = useState<Funcionario[]>([]);
   const [pilotos, setPilotos] = useState<Funcionario[]>([]);
   const [servicos, setServicos] = useState<Servico[]>([]);
-
   const [salvando, setSalvando] = useState(false);
 
   useEffect(() => {
@@ -69,12 +50,9 @@ export default function AlocacaoFormScreen({ navigation }: any) {
     setServicos(servicoDAO.buscarTodos());
   }, []);
 
-  // Recarrega aviões disponíveis quando entra no passo 2
   useEffect(() => {
     if (passo === 2) {
-      const dataISO = dataParaISO(data);
-      const horaStr = horaParaString(hora);
-      setAvioesDisp(aviaoDAO.buscarDisponiveis(dataISO, horaStr));
+      setAvioesDisp(aviaoDAO.buscarDisponiveis(dataParaISO(data), horaParaString(hora)));
     }
   }, [passo, data, hora]);
 
@@ -84,10 +62,10 @@ export default function AlocacaoFormScreen({ navigation }: any) {
     );
   };
 
-  const podeAvancar = () => {
-    if (passo === 1) return clienteCpf && cidade.trim() && data && hora;
+  const podeAvancar = (): boolean => {
+    if (passo === 1) return !!(clienteCpf && cidade.trim() && data && hora);
     if (passo === 2) return !!aviaoId;
-    if (passo === 3) return atendenteMatricula && pilotoMatricula;
+    if (passo === 3) return !!(atendenteMatricula && pilotoMatricula);
     return true;
   };
 
@@ -138,7 +116,6 @@ export default function AlocacaoFormScreen({ navigation }: any) {
       style={{ flex: 1 }}
       behavior={Platform.OS === 'ios' ? 'padding' : undefined}
     >
-      {/* Stepper */}
       <View style={styles.stepper}>
         {[1, 2, 3, 4, 5].map((n) => (
           <View key={n} style={styles.stepWrap}>
@@ -153,7 +130,6 @@ export default function AlocacaoFormScreen({ navigation }: any) {
       </View>
 
       <ScrollView style={styles.container} contentContainerStyle={{ padding: spacing.lg, paddingBottom: 100 }}>
-        {/* PASSO 1 — Dados do voo */}
         {passo === 1 && (
           <Card>
             <Text style={styles.passoTitle}>Passo 1: Dados do voo</Text>
@@ -221,7 +197,6 @@ export default function AlocacaoFormScreen({ navigation }: any) {
           </Card>
         )}
 
-        {/* PASSO 2 — Aeronave */}
         {passo === 2 && (
           <Card>
             <Text style={styles.passoTitle}>Passo 2: Selecione a aeronave</Text>
@@ -263,7 +238,6 @@ export default function AlocacaoFormScreen({ navigation }: any) {
           </Card>
         )}
 
-        {/* PASSO 3 — Equipe */}
         {passo === 3 && (
           <>
             <Card>
@@ -311,7 +285,6 @@ export default function AlocacaoFormScreen({ navigation }: any) {
           </>
         )}
 
-        {/* PASSO 4 — Serviços */}
         {passo === 4 && (
           <Card>
             <Text style={styles.passoTitle}>Passo 4: Serviços extras</Text>
@@ -341,36 +314,36 @@ export default function AlocacaoFormScreen({ navigation }: any) {
           </Card>
         )}
 
-        {/* PASSO 5 — Confirmação */}
         {passo === 5 && (
           <Card>
             <Text style={styles.passoTitle}>Passo 5: Confirmação</Text>
             <Text style={styles.subtitle}>Revise antes de salvar</Text>
 
-            <ResumoLinha icon="person" label="Cliente" value={clienteSelecionado?.nome} />
-            <ResumoLinha icon="location" label="Destino" value={cidade} />
-            <ResumoLinha icon="calendar" label="Data" value={formatarData(dataParaISO(data))} />
-            <ResumoLinha icon="time" label="Hora" value={horaParaString(hora)} />
-            <ResumoLinha icon="airplane" label="Avião" value={`${aviaoSelecionado?.identificacao} — ${aviaoSelecionado?.modelo}`} />
-            <ResumoLinha icon="people" label="Piloto" value={pilotoSelecionado?.nome} />
-            <ResumoLinha icon="briefcase" label="Atendente" value={atendenteSelecionado?.nome} />
-            <ResumoLinha
-              icon="star"
-              label="Serviços"
-              value={
-                servicosSelecionados.length === 0
+            {[
+              { icon: 'person', label: 'Cliente', value: clienteSelecionado?.nome },
+              { icon: 'location', label: 'Destino', value: cidade },
+              { icon: 'calendar', label: 'Data', value: formatarData(dataParaISO(data)) },
+              { icon: 'time', label: 'Hora', value: horaParaString(hora) },
+              { icon: 'airplane', label: 'Avião', value: `${aviaoSelecionado?.identificacao} — ${aviaoSelecionado?.modelo}` },
+              { icon: 'people', label: 'Piloto', value: pilotoSelecionado?.nome },
+              { icon: 'briefcase', label: 'Atendente', value: atendenteSelecionado?.nome },
+              {
+                icon: 'star', label: 'Serviços',
+                value: servicosSelecionados.length === 0
                   ? 'Nenhum'
-                  : servicos
-                      .filter((s) => servicosSelecionados.includes(s.codigo))
-                      .map((s) => s.nome)
-                      .join(', ')
-              }
-            />
+                  : servicos.filter((s) => servicosSelecionados.includes(s.codigo)).map((s) => s.nome).join(', '),
+              },
+            ].map(({ icon, label, value }) => (
+              <View key={label} style={styles.resumoRow}>
+                <Ionicons name={icon as any} size={16} color={colors.primary} />
+                <Text style={styles.resumoLabel}>{label}:</Text>
+                <Text style={styles.resumoValue}>{value || '-'}</Text>
+              </View>
+            ))}
           </Card>
         )}
       </ScrollView>
 
-      {/* Navigation buttons */}
       <View style={styles.navBar}>
         <Button
           title={passo === 1 ? 'Cancelar' : 'Voltar'}

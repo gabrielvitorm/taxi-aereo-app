@@ -8,11 +8,11 @@ import { useApp } from '../../context/AppContext';
 import { Cliente } from '../../types';
 import Card from '../../components/Card';
 import EmptyState from '../../components/EmptyState';
-import { SkeletonList } from '../../components/SkeletonCard';
+import LoadingSpinner from '../../components/LoadingSpinner';
 import { colors, spacing, radius } from '../../theme/colors';
 import { formatarCpf } from '../../utils/cpfValidator';
 
-export default function ClienteListScreen({ navigation, route }: any) {
+export default function ClienteListScreen({ navigation }: any) {
   const { refreshKey } = useApp();
   const [clientes, setClientes] = useState<Cliente[]>([]);
   const [loading, setLoading] = useState(true);
@@ -33,12 +33,12 @@ export default function ClienteListScreen({ navigation, route }: any) {
     c.cpf.includes(busca.replace(/\D/g, ''))
   );
 
+  if (loading) return <LoadingSpinner />;
+
   const iniciais = (nome: string) => {
     const partes = nome.trim().split(' ');
-    return ((partes[0]?.[0] || '') + (partes[partes.length - 1]?.[0] || '')).toUpperCase();
+    return (partes[0]?.[0] || '') + (partes[partes.length - 1]?.[0] || '');
   };
-
-  if (loading) return <SkeletonList />;
 
   return (
     <View style={styles.container}>
@@ -68,7 +68,7 @@ export default function ClienteListScreen({ navigation, route }: any) {
             <Card onPress={() => navigation.navigate('ClienteDetail', { cpf: item.cpf })}>
               <View style={styles.row}>
                 <View style={styles.avatar}>
-                  <Text style={styles.avatarText}>{iniciais(item.nome)}</Text>
+                  <Text style={styles.avatarText}>{iniciais(item.nome).toUpperCase()}</Text>
                 </View>
                 <View style={{ flex: 1, marginLeft: spacing.md }}>
                   <Text style={styles.nome}>{item.nome}</Text>
@@ -107,12 +107,9 @@ const styles = StyleSheet.create({
   list: { padding: spacing.md, paddingBottom: 100 },
   row: { flexDirection: 'row', alignItems: 'center' },
   avatar: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
+    width: 44, height: 44, borderRadius: 22,
     backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
+    justifyContent: 'center', alignItems: 'center',
   },
   avatarText: { color: '#FFF', fontWeight: '700', fontSize: 14 },
   nome: { fontSize: 15, fontWeight: '600', color: colors.textPrimary },
@@ -128,15 +125,10 @@ const styles = StyleSheet.create({
   },
   depText: { fontSize: 12, fontWeight: '600', color: colors.primary },
   fab: {
-    position: 'absolute',
-    right: 20,
-    bottom: 24,
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: colors.primary,
-    justifyContent: 'center',
-    alignItems: 'center',
-    elevation: 6,
+    position: 'absolute', right: 20, bottom: 24, width: 56, height: 56,
+    borderRadius: 28, backgroundColor: colors.primary,
+    justifyContent: 'center', alignItems: 'center', elevation: 6,
+    shadowColor: '#000', shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 3 }, shadowRadius: 4,
   },
 });
