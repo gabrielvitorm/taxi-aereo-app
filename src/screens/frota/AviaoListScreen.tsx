@@ -136,5 +136,7 @@ const styles = StyleSheet.create({
     position: 'absolute', right: 20, bottom: 24, width: 56, height: 56,
     borderRadius: 28, backgroundColor: colors.primary,
     justifyContent: 'center', alignItems: 'center', elevation: 6,
+    shadowColor: '#000', shadowOpacity: 0.2,
+    shadowOffset: { width: 0, height: 3 }, shadowRadius: 4,
   },
 });

@@ -54,7 +54,6 @@ export default function AviaoFormScreen({ route, navigation }: any) {
       return;
     }
 
-    // Validação de limite do hangar (apenas em novo cadastro ou mudança de hangar)
     const h = hangares.find((x) => x.id === hangarId);
     if (h && !editando && (h.ocupacao_atual ?? 0) >= h.limite_ocupacao) {
       Alert.alert('Hangar lotado', `Este hangar já atingiu o limite de ${h.limite_ocupacao} aviões.`);

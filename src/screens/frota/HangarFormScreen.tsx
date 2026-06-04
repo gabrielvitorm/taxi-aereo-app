@@ -120,5 +120,5 @@ export default function HangarFormScreen({ route, navigation }: any) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.surfaceAlt },
   title: { fontSize: 18, fontWeight: '600', color: colors.textPrimary, marginBottom: spacing.md },
-  info: { fontSize: 12, color: colors.textSecondary, marginTop: -spacing.sm, marginBottom: spacing.md },
+  info: { fontSize: 12, color: colors.textSecondary, marginTop: -spacing.sm, marginBottom: spacing.lg },
 });
