@@ -43,9 +43,9 @@ export default function ClienteFormScreen({ route, navigation }: any) {
 
     try {
       if (editando) {
-        clienteDAO.atualizarCliente({ cpf: editando, nome: nome.trim() });
+        clienteDAO.atualizarCliente(editando, nome.trim());
       } else {
-        clienteDAO.inserirCliente({ cpf: cpfLimpo, nome: nome.trim() });
+        clienteDAO.inserirCliente(cpfLimpo, nome.trim());
       }
       triggerRefresh();
       navigation.goBack();
